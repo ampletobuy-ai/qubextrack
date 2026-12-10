@@ -1,47 +1,52 @@
 {
   "ok": true,
   "industry": "hotel",
-  "count": 8,
+  "count": 9,
   "images": [
     {
-      "file": "hotel-pos-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-pos-screenshot.webp",
-      "mtime": 1793403287
+      "file": "Screenshot 2026-12-10 at 11.10.43\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.10.43%E2%80%AFPM.webp",
+      "mtime": 1796925013
     },
     {
-      "file": "hotel-post-payment-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-post-payment-screenshot.webp",
-      "mtime": 1793403287
+      "file": "Screenshot 2026-12-10 at 11.11.10\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.11.10%E2%80%AFPM.webp",
+      "mtime": 1796925014
     },
     {
-      "file": "hotel-availability-calendar-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-availability-calendar-screenshot.webp",
-      "mtime": 1793403288
+      "file": "Screenshot 2026-12-10 at 11.11.35\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.11.35%E2%80%AFPM.webp",
+      "mtime": 1796925014
     },
     {
-      "file": "hotel-housekeeping-dashboard-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-housekeeping-dashboard-screenshot.webp",
-      "mtime": 1793403288
+      "file": "Screenshot 2026-12-10 at 11.12.03\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.12.03%E2%80%AFPM.webp",
+      "mtime": 1796925014
     },
     {
-      "file": "hotel-folio-details-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-folio-details-screenshot.webp",
-      "mtime": 1793403288
+      "file": "Screenshot 2026-12-10 at 11.12.28\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.12.28%E2%80%AFPM.webp",
+      "mtime": 1796925014
     },
     {
-      "file": "hotel-folio-statement-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-folio-statement-screenshot.webp",
-      "mtime": 1793403288
+      "file": "Screenshot 2026-12-10 at 11.12.56\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.12.56%E2%80%AFPM.webp",
+      "mtime": 1796925014
     },
     {
-      "file": "hotel-gstr1-report-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-gstr1-report-screenshot.webp",
-      "mtime": 1793403288
+      "file": "Screenshot 2026-12-10 at 11.13.36\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.13.36%E2%80%AFPM.webp",
+      "mtime": 1796925014
     },
     {
-      "file": "hotel-profit-loss-screenshot.webp",
-      "url": "./assets/img/photos/hotel/hotel-profit-loss-screenshot.webp",
-      "mtime": 1793403288
+      "file": "Screenshot 2026-12-10 at 11.14.11\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.14.11%E2%80%AFPM.webp",
+      "mtime": 1796925014
+    },
+    {
+      "file": "Screenshot 2026-12-10 at 11.15.23\u202fPM.webp",
+      "url": "./assets/img/photos/hotel/Screenshot%202026-12-10%20at%2011.15.23%E2%80%AFPM.webp",
+      "mtime": 1796925014
     }
   ]
 }

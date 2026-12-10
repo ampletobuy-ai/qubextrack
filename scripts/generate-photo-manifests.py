@@ -4,6 +4,7 @@
 Prefers WebP when a same-basename .webp exists alongside png/jpg.
 """
 from pathlib import Path
+from urllib.parse import quote
 import json
 import re
 import sys
@@ -55,7 +56,7 @@ def main() -> int:
             images.append(
                 {
                     'file': f.name,
-                    'url': f'./assets/img/photos/{industry}/{f.name}',
+                    'url': f'./assets/img/photos/{industry}/{quote(f.name)}',
                     'mtime': int(f.stat().st_mtime),
                 }
             )

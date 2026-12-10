@@ -61,9 +61,11 @@
   function fetchImages(industry) {
     var q = encodeURIComponent(industry);
     var bust = Date.now();
+    // Try live PHP directory listing first so newly uploaded/replaced files show immediately;
+    // fall back to static manifest.json on static-only hosts.
     var urls = [
+      assetUrl('./assets/php/list-industry-photos.php?industry=' + q + '&t=' + bust),
       assetUrl('./assets/img/photos/' + q + '/manifest.json?t=' + bust),
-      assetUrl('./assets/php/list-industry-photos.php?industry=' + q),
     ];
 
     var chain = Promise.reject(new Error('start'));
