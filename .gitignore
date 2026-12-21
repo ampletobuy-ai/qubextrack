@@ -1,5 +1,6 @@
 .DS_Store
 assets/php/contact.config.php
+assets/php/storage/rate-limit/guard.php
 *.tgz
 qubextrack-site.tgz
 .idea/

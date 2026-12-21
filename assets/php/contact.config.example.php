@@ -37,6 +37,7 @@ return [
 
     // Anti-spam (always on)
     'minSubmitSeconds'      => 4,
-    'maxSubmissionsPerHour' => 5,
+    'maxSubmissionsPerHour' => 5,   // from one visitor
+    'maxSubmissionsPerDay'  => 50,  // from the whole website; 0 = no limit
     'honeypotField'         => 'company_website',
 ];
