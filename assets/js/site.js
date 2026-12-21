@@ -18,6 +18,17 @@
     if (!panel.hidden) { showProducts(false); products.focus(); } else if (nav.classList.contains("open")) { showMenu(false); menu.focus(); }
   });
 
+  /* Greetings on the homepage, by date in India: Christmas 20 to 26 December, New Year 30 December to 2 January.
+     To see one early, open index.html?season=xmas or index.html?season=newyear */
+  var india = new Date(Date.now() + 330 * 60000), month = india.getUTCMonth(), day = india.getUTCDate();
+  var season = new URLSearchParams(location.search).get("season");
+  if (!season && month === 11 && day >= 20 && day <= 26) season = "xmas";
+  if (!season && ((month === 11 && day >= 30) || (month === 0 && day <= 2))) season = "newyear";
+  if (season === "xmas" || season === "newyear") {
+    $$("[data-new-year]").forEach(function (y) { y.textContent = india.getUTCFullYear() + (month > 5 ? 1 : 0); });
+    $$("[data-season~='" + season + "']").forEach(function (x) { x.removeAttribute("hidden"); });
+  }
+
   /* Log in: on a test domain such as ampletobuy.com, open that domain's own apps */
   var box = $(".login-box"), host = location.hostname.replace(/^www\./i, "");
   if (host.indexOf(".") > 0 && !/^[\d.]+$/.test(host) && host !== "qubextrack.com") {
