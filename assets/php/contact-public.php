@@ -3,6 +3,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 require __DIR__ . '/contact-load-config.php';
+require __DIR__ . '/contact-guard.php';
 
 $loaded = contactLoadConfig();
 $config = $loaded['config'];
@@ -21,12 +22,19 @@ if ($use) {
     }
 }
 
+try {
+    $pass = guardNewPass();
+} catch (RuntimeException $e) {
+    $pass = '';
+}
+
 $payload = [
     'recaptchaUse'        => $use,
     'recaptchaSiteKey'    => $use ? $config['recaptchaSiteKey'] : '',
     'recaptchaVersion'    => $use ? $version : '',
     'recaptchaEnterprise' => $use && $version === 'enterprise',
     'configStatus'        => $status,
+    'formPass'            => $pass,
 ];
 
 echo json_encode($payload, JSON_UNESCAPED_SLASHES);

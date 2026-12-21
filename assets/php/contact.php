@@ -8,6 +8,7 @@ require __DIR__ . '/PHPMailer/src/PHPMailer.php';
 require __DIR__ . '/PHPMailer/src/SMTP.php';
 
 require __DIR__ . '/contact-load-config.php';
+require __DIR__ . '/contact-guard.php';
 
 // Keep AJAX JSON clean (PHP 8+ libraries may emit deprecations).
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
@@ -35,6 +36,8 @@ $fields = [
 
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
 
+$held = '';
+
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         throw new Exception('Invalid request.');
@@ -45,19 +48,6 @@ try {
     if (!empty($_POST[$honeypot])) {
         // Pretend success so bots do not adapt.
         respond('success', $okMessage);
-    }
-
-  // --- Anti-spam: minimum time on page ---
-    $minSeconds = (int) ($config['minSubmitSeconds'] ?? 4);
-    $loadedAt = isset($_POST['form_loaded_at']) ? (int) $_POST['form_loaded_at'] : 0;
-    if ($loadedAt <= 0 || (time() - $loadedAt) < $minSeconds) {
-        throw new Exception('Please wait a moment and try again.');
-    }
-
-  // --- Anti-spam: rate limit by IP ---
-    $maxPerHour = (int) ($config['maxSubmissionsPerHour'] ?? 5);
-    if ($maxPerHour > 0 && !rateLimitAllow(clientIp(), $maxPerHour)) {
-        throw new Exception('Too many submissions from your network. Please try again in an hour or call +91-9348457123.');
     }
 
   // --- reCAPTCHA (only when enabled and secret key is configured) ---
@@ -142,6 +132,33 @@ try {
         'message'    => $message,
     ];
 
+  // --- Anti-spam: form pass, hourly and daily limits, repeated messages (contact-guard.php) ---
+    [$result, $held] = guardReserve(
+        (string) ($_POST['form_pass'] ?? ''),
+        clientIp(),
+        $email,
+        $message,
+        (int) ($config['minSubmitSeconds'] ?? 4),
+        (int) ($config['maxSubmissionsPerHour'] ?? 5),
+        (int) ($config['maxSubmissionsPerDay'] ?? 50)
+    );
+    if ($result === 'expired') {
+        respond('danger', 'The form was open for too long. Please wait a few seconds and press Send message again.', true);
+    }
+    if ($result === 'early') {
+        throw new Exception('Please wait a few seconds and press Send message again.');
+    }
+    if ($result === 'repeat') {
+        respond('success', 'We already have this message and will contact you within 24 hours.');
+    }
+    if ($result === 'hour') {
+        throw new Exception('Too many messages from your network. Please try again in an hour or call +91-9348457123.');
+    }
+    if ($result === 'day') {
+        error_log('Contact form: daily limit reached');
+        throw new Exception('We cannot take more messages here today. Please call or WhatsApp +91-9348457123, or email support@qubextrack.com.');
+    }
+
     $sendTo = $config['sendToEmail'] ?? 'support@qubextrack.com';
     $sendToName = $config['sendToName'] ?? 'QubexTrack';
     if ($department === 'Support' && !empty($config['supportEmail'])) {
@@ -187,9 +204,13 @@ try {
         throw new Exception($genericError);
     }
 
-    rateLimitRecord(clientIp());
     respond('success', $okMessage);
+} catch (RuntimeException $e) {
+    respond('danger', $genericError);
 } catch (Exception $e) {
+    if ($held !== '') {
+        guardRelease($held);
+    }
     respond('danger', $e->getMessage() ?: $genericError);
 }
 
@@ -203,9 +224,9 @@ function smtpPassword(array $config): string
     return $env !== false ? trim((string) $env) : '';
 }
 
-function respond(string $type, string $message): void
+function respond(string $type, string $message, bool $newPass = false): void
 {
-    $payload = ['type' => $type, 'message' => $message];
+    $payload = ['type' => $type, 'message' => $message, 'newPass' => $newPass];
     $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH'])
         && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
@@ -221,64 +242,7 @@ function respond(string $type, string $message): void
 
 function clientIp(): string
 {
-    $keys = ['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'];
-    foreach ($keys as $key) {
-        if (empty($_SERVER[$key])) {
-            continue;
-        }
-        $value = $_SERVER[$key];
-        if ($key === 'HTTP_X_FORWARDED_FOR') {
-            $value = trim(explode(',', $value)[0]);
-        }
-        if (filter_var($value, FILTER_VALIDATE_IP)) {
-            return $value;
-        }
-    }
-    return '0.0.0.0';
-}
-
-function rateLimitPath(string $ip): string
-{
-    $dir = __DIR__ . '/storage/rate-limit';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
-    }
-    return $dir . '/' . hash('sha256', $ip) . '.json';
-}
-
-function rateLimitAllow(string $ip, int $maxPerHour): bool
-{
-    $path = rateLimitPath($ip);
-    if (!is_readable($path)) {
-        return true;
-    }
-    $data = json_decode((string) file_get_contents($path), true);
-    if (!is_array($data) || empty($data['times'])) {
-        return true;
-    }
-    $cutoff = time() - 3600;
-    $recent = array_filter($data['times'], static function ($t) use ($cutoff) {
-        return $t >= $cutoff;
-    });
-    return count($recent) < $maxPerHour;
-}
-
-function rateLimitRecord(string $ip): void
-{
-    $path = rateLimitPath($ip);
-    $times = [];
-    if (is_readable($path)) {
-        $data = json_decode((string) file_get_contents($path), true);
-        if (is_array($data['times'] ?? null)) {
-            $times = $data['times'];
-        }
-    }
-    $cutoff = time() - 3600;
-    $times = array_values(array_filter($times, static function ($t) use ($cutoff) {
-        return $t >= $cutoff;
-    }));
-    $times[] = time();
-    file_put_contents($path, json_encode(['times' => $times]), LOCK_EX);
+    return guardClientIp($_SERVER);
 }
 
 function e(string $value): string

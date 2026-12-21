@@ -34,9 +34,12 @@ Open: `https://www.qubextrack.com/assets/php/contact-public.php`
   "recaptchaSiteKey": "6LcCaAItAAAAA…",
   "recaptchaVersion": "v3",
   "recaptchaEnterprise": false,
-  "configStatus": "ok"
+  "configStatus": "ok",
+  "formPass": "a long code, different every time"
 }
 ```
+
+If `formPass` is empty, PHP cannot write its records and the form will not send.
 
 **Broken (config not loaded):**
 
@@ -95,11 +98,11 @@ If you still see **“This reCAPTCHA is for testing purposes only”**, you are 
 
 Set `recaptchaVersion` => `'v2'`. The form shows the “I’m not a robot” checkbox.
 
-Without reCAPTCHA keys, the form still uses **honeypot**, **minimum time on page**, **rate limiting**, and field validation.
+Without reCAPTCHA keys, the form still uses **honeypot**, **a signed form pass**, **hourly and daily limits**, **repeated message check**, and field validation.
 
 ## 3. Server permissions
 
-Ensure PHP can write rate-limit files:
+Ensure PHP can write its spam protection records (`guard.php`; if it can't, it uses the server's temporary folder):
 
 `assets/php/storage/rate-limit/` (chmod 755 or 775)
 
@@ -115,7 +118,9 @@ Ensure PHP can write rate-limit files:
 | Layer | Description |
 |-------|-------------|
 | Honeypot | Hidden `company_website` field — bots that fill it get a fake success |
-| Time check | Rejects submits faster than 4 seconds |
-| Rate limit | Max 5 submissions per IP per hour |
+| Form pass | The server signs a pass when the page opens. It works once, for one day, and not in the first 4 seconds |
+| Hourly limit | Max 5 messages per visitor per hour (`maxSubmissionsPerHour`) |
+| Daily limit | Max 50 messages a day from the whole website (`maxSubmissionsPerDay`, 0 = no limit) |
+| Repeated messages | The same message is emailed only once in 24 hours |
 | reCAPTCHA | Optional Google checkbox when keys are set |
 | Validation | Email format, field length, link count in message |
